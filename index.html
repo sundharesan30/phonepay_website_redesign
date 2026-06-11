@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhonePe — Pay Smarter</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --purple:       #5F259F;
+      --purple-light: #7B3FC4;
+      --purple-dark:  #3D1573;
+      --indigo:       #8B5CF6;
+      --accent:       #00D09C;   /* PhonePe teal-green */
+      --danger:       #EF4444;
+      --warn:         #F59E0B;
+
+      --bg:           #F7F5FB;
+      --surface:      #FFFFFF;
+      --surface2:     #F0EBF8;
+      --border:       #E5DDF7;
+      --text:         #1A0A3B;
+      --text-muted:   #6B5E87;
+      --text-light:   #9B90AE;
+      --nav-bg:       #FFFFFF;
+      --card-shadow:  0 2px 16px rgba(95,37,159,.08);
+      --radius:       16px;
+      --radius-sm:    10px;
+    }
+    [data-theme="dark"] {
+      --bg:           #0E0718;
+      --surface:      #1A0F2E;
+      --surface2:     #221540;
+      --border:       #2E1D52;
+      --text:         #F0EAFB;
+      --text-muted:   #A893C8;
+      --text-light:   #6E5A8A;
+      --nav-bg:       #130B24;
+      --card-shadow:  0 2px 20px rgba(0,0,0,.45);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background .3s, color .3s;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    input  { font-family: inherit; }
+
+    /* ─── Page Shell ─────────────────────────────────────────── */
+    .app { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ─── Top Bar ────────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background .3s, border-color .3s;
+    }
+    .topbar-logo { display: flex; align-items: center; gap: 8px; }
+    .topbar-logo svg { width: 32px; height: 32px; }
+    .topbar-logo span { font-size: 20px; font-weight: 800; color: var(--purple); letter-spacing: -.5px; }
+    .topbar-logo span em { color: var(--accent); font-style: normal; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .theme-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--surface2); border: 1px solid var(--border);
+      font-size: 18px; display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .theme-btn:hover { background: var(--purple); color: #fff; }
+    .avatar-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      color: #fff; font-weight: 700; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logout-btn {
+      padding: 7px 16px; border-radius: 20px;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text-muted); font-size: 13px; font-weight: 600;
+      transition: all .2s;
+    }
+    .logout-btn:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* ─── Bottom Nav ─────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--border);
+      display: flex; padding: 8px 0 12px;
+      transition: background .3s;
+    }
+    .nav-item {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: var(--text-light); font-size: 10px; font-weight: 600;
+      padding: 4px 0; transition: color .2s;
+    }
+    .nav-item.active { color: var(--purple); }
+    .nav-item svg { width: 22px; height: 22px; stroke: currentColor; fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--purple); margin-top: 2px;
+      opacity: 0; transition: opacity .2s;
+    }
+    .nav-item.active .nav-dot { opacity: 1; }
+
+    /* ─── Main Content ───────────────────────────────────────── */
+    .main { flex: 1; padding: 20px 20px 90px; max-width: 480px; margin: 0 auto; width: 100%; }
+
+    /* ─── Pages ──────────────────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Login Page ─────────────────────────────────────────── */
+    .login-wrap {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 28px;
+      background: var(--bg);
+    }
+    .login-logo { text-align: center; margin-bottom: 36px; }
+    .login-logo .logo-ring {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple) 0%, var(--indigo) 100%);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px; box-shadow: 0 8px 32px rgba(95,37,159,.35);
+    }
+    .login-logo .logo-ring svg { width: 44px; height: 44px; fill: #fff; }
+    .login-logo h1 { font-size: 28px; font-weight: 800; color: var(--purple); letter-spacing: -.5px; }
+    .login-logo p  { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+
+    .login-card {
+      width: 100%; max-width: 380px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: var(--card-shadow);
+    }
+    .login-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .login-card .sub { color: var(--text-muted); font-size: 14px; margin-bottom: 28px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 7px; }
+    .form-group input {
+      width: 100%; padding: 13px 16px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 15px; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-group input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(95,37,159,.12);
+    }
+    .btn-primary {
+      width: 100%; padding: 14px; border-radius: 50px;
+      background: linear-gradient(135deg, var(--purple), var(--purple-light));
+      color: #fff; font-size: 16px; font-weight: 700; letter-spacing: .2px;
+      box-shadow: 0 4px 16px rgba(95,37,159,.35);
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-primary:hover  { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(95,37,159,.45); }
+    .btn-primary:active { transform: translateY(0); }
+    .login-divider { text-align: center; color: var(--text-light); font-size: 13px; margin: 18px 0; position: relative; }
+    .login-divider::before, .login-divider::after {
+      content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: var(--border);
+    }
+    .login-divider::before { left: 0; } .login-divider::after { right: 0; }
+    .upi-btn {
+      width: 100%; padding: 13px; border-radius: 50px;
+      border: 1.5px solid var(--purple); color: var(--purple);
+      font-size: 15px; font-weight: 600; transition: background .2s;
+    }
+    .upi-btn:hover { background: var(--surface2); }
+    .login-footer { text-align: center; margin-top: 24px; font-size: 12px; color: var(--text-light); }
+    .login-footer .login-theme { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; }
+
+    /* ─── Greeting Banner ────────────────────────────────────── */
+    .greeting-card {
+      background: linear-gradient(135deg, var(--purple) 0%, var(--indigo) 100%);
+      border-radius: var(--radius);
+      padding: 22px 22px 20px;
+      color: #fff;
+      margin-bottom: 22px;
+      position: relative; overflow: hidden;
+    }
+    .greeting-card::after {
+      content: ''; position: absolute; right: -30px; top: -30px;
+      width: 140px; height: 140px; border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .greeting-card .gname { font-size: 13px; opacity: .8; margin-bottom: 2px; }
+    .greeting-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+    .balance-row { display: flex; align-items: flex-end; gap: 8px; }
+    .balance-row .bal-label { font-size: 12px; opacity: .75; margin-bottom: 4px; }
+    .balance-row .bal-amount { font-size: 30px; font-weight: 800; letter-spacing: -1px; }
+    .balance-row .bal-currency { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+
+    /* ─── Quick Actions ──────────────────────────────────────── */
+    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 26px; }
+    .quick-item {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      cursor: pointer; transition: transform .15s;
+    }
+    .quick-item:hover { transform: translateY(-3px); }
+    .quick-icon {
+      width: 54px; height: 54px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; background: var(--surface);
+      border: 1px solid var(--border); box-shadow: var(--card-shadow);
+    }
+    .quick-item span { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: center; }
+
+    /* ─── Cards ──────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+      transition: background .3s, border-color .3s;
+    }
+    .card-row { display: flex; align-items: center; justify-content: space-between; }
+    .txn-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .txn-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .txn-icon {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      background: var(--surface2); display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .txn-info { flex: 1; }
+    .txn-info .name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .txn-info .date { font-size: 12px; color: var(--text-muted); }
+    .txn-amount { font-size: 15px; font-weight: 700; }
+    .txn-amount.credit { color: var(--accent); }
+    .txn-amount.debit  { color: var(--danger); }
+
+    /* ─── Pay Page ───────────────────────────────────────────── */
+    .pay-header { text-align: center; padding: 10px 0 24px; }
+    .pay-header h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .pay-header p { color: var(--text-muted); font-size: 14px; }
+    .pay-methods { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 26px; }
+    .pay-method-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px; text-align: center;
+      cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .15s;
+    }
+    .pay-method-card:hover { border-color: var(--purple); box-shadow: 0 4px 20px rgba(95,37,159,.15); transform: translateY(-2px); }
+    .pay-method-card .icon { font-size: 32px; margin-bottom: 10px; }
+    .pay-method-card .label { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .pay-method-card .desc  { font-size: 11px; color: var(--text-muted); }
+    .recent-contacts { margin-bottom: 24px; }
+    .contacts-row { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 4px; }
+    .contacts-row::-webkit-scrollbar { display: none; }
+    .contact-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; flex-shrink: 0; }
+    .contact-avatar {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 16px;
+    }
+    .contact-item span { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+
+    /* ─── History Page ───────────────────────────────────────── */
+    .filter-row { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 2px; }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+      background: var(--surface); border: 1.5px solid var(--border); color: var(--text-muted);
+      white-space: nowrap; cursor: pointer; transition: all .2s;
+    }
+    .filter-chip.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .month-label { font-size: 12px; font-weight: 700; color: var(--text-light); letter-spacing: .5px; text-transform: uppercase; margin: 16px 0 8px; }
+
+    /* ─── Profile Page ───────────────────────────────────────── */
+    .profile-hero {
+      text-align: center; padding: 24px 0 28px;
+      background: linear-gradient(180deg, var(--surface2) 0%, transparent 100%);
+      border-radius: var(--radius); margin-bottom: 20px;
+    }
+    .profile-avatar {
+      width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--purple), var(--indigo));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 28px; font-weight: 800;
+      box-shadow: 0 8px 24px rgba(95,37,159,.35);
+    }
+    .profile-hero h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .profile-hero .upi-id { font-size: 13px; color: var(--text-muted); }
+    .profile-hero .kycbadge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,208,156,.12); color: var(--accent);
+      border: 1px solid rgba(0,208,156,.3);
+      padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+      margin-top: 10px;
+    }
+    .settings-list { display: flex; flex-direction: column; gap: 4px; }
+    .settings-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 14px 16px;
+      cursor: pointer; transition: background .2s;
+    }
+    .settings-item:hover { background: var(--surface2); }
+    .settings-item .si-left { display: flex; align-items: center; gap: 12px; }
+    .settings-item .si-icon { font-size: 20px; }
+    .settings-item .si-label { font-size: 14px; font-weight: 600; }
+    .settings-item .si-sub   { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+    .settings-item .arrow    { color: var(--text-light); font-size: 18px; }
+    .settings-item.danger .si-label { color: var(--danger); }
+
+    /* ─── Explore Page ───────────────────────────────────────── */
+    .explore-banner {
+      border-radius: var(--radius); padding: 22px 20px;
+      background: linear-gradient(135deg, #00D09C 0%, #00A87A 100%);
+      color: #fff; margin-bottom: 22px;
+    }
+    .explore-banner h3 { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .explore-banner p  { font-size: 13px; opacity: .85; }
+    .explore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .explore-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 16px;
+      cursor: pointer; transition: transform .15s, box-shadow .2s;
+    }
+    .explore-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(95,37,159,.15); }
+    .explore-card .ec-icon { font-size: 30px; margin-bottom: 10px; }
+    .explore-card .ec-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .explore-card .ec-desc  { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+    .badge-new {
+      display: inline-block; background: var(--warn); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+      margin-left: 6px; vertical-align: middle;
+    }
+
+    /* ─── Toast ──────────────────────────────────────────────── */
+    .toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--text); color: var(--bg);
+      padding: 10px 22px; border-radius: 50px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all .3s; z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── Responsive ─────────────────────────────────────────── */
+    @media (min-width: 500px) {
+      .main { padding-left: 24px; padding-right: 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ═══════════════════════ LOGIN SCREEN ═══════════════════ -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-logo">
+      <div class="logo-ring">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="22" fill="white" fill-opacity=".15"/>
+          <path d="M14 12h12c4.4 0 8 3.6 8 8s-3.6 8-8 8H20v8h-6V12z" fill="white"/>
+          <circle cx="24" cy="20" r="4" fill="white" fill-opacity=".6"/>
+        </svg>
+      </div>
+      <h1>Phone<em>Pe</em></h1>
+      <p>India's favourite payment app</p>
+    </div>
+
+    <div class="login-card">
+      <h2>Welcome back 👋</h2>
+      <p class="sub">Sign in to your PhonePe account</p>
+
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" id="phoneInput" placeholder="+91 98765 43210" maxlength="13" />
+      </div>
+      <div class="form-group">
+        <label>Password / MPIN</label>
+        <input type="password" id="passInput" placeholder="Enter 6-digit MPIN" maxlength="6" />
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign In Securely →</button>
+
+      <div class="login-divider">or</div>
+      <button class="upi-btn" onclick="doLogin()">🔗 Login with UPI ID</button>
+
+      <div class="login-footer">
+        By continuing you agree to PhonePe's Terms &amp; Privacy Policy.<br/>
+        <div class="login-theme">
+          <span>Theme:</span>
+          <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════ MAIN APP ════════════════════════ -->
+  <div id="mainApp" style="display:none; flex-direction:column; min-height:100vh;">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-logo">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="24" cy="24" r="22" fill="#5F259F"/>
+          <path d="M14 12h12c4.4 0 8 3.6 8 8s-3.6 8-8 8H20v8h-6V12z" fill="white"/>
+        </svg>
+        <span>Phone<em style="color:var(--accent);font-style:normal;">Pe</em></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme" id="themeBtn">🌙</button>
+        <div class="avatar-btn" id="avatarBtn">R</div>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- HOME PAGE -->
+      <div class="page active" id="pageHome">
+        <div class="greeting-card">
+          <div class="gname">Good morning,</div>
+          <h2>Rahul Kumar 👋</h2>
+          <div class="balance-row">
+            <div class="bal-label">Wallet Balance</div>
+            <div class="bal-currency">₹</div>
+            <div class="bal-amount">12,480</div>
+          </div>
+        </div>
+
+        <p class="section-title">Quick Actions</p>
+        <div class="quick-grid">
+          <div class="quick-item" onclick="showToast('Sending money…'); navigate('pay')">
+            <div class="quick-icon">💸</div><span>Send Money</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Request sent!')">
+            <div class="quick-icon">📥</div><span>Request</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Opening recharge…')">
+            <div class="quick-icon">📱</div><span>Recharge</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Scan QR ready')">
+            <div class="quick-icon">📷</div><span>Scan QR</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Electricity bill')">
+            <div class="quick-icon">💡</div><span>Electricity</span>
+          </div>
+          <div class="quick-item" onclick="showToast('Loading Gas')">
+            <div class="quick-icon">🛢️</div><span>Gas Bill</span>
+          </div>
+          <div class="quick-item" onclick="navigate('explore')">
+            <div class="quick-icon">🏦</div><span>Mutual Funds</span>
+          </div>
+          <div class="quick-item" onclick="navigate('explore')">
+            <div class="quick-icon">🔍</div><span>More</span>
+          </div>
+        </div>
+
+        <p class="section-title">Recent Transactions</p>
+        <div class="card">
+          <div class="txn-item">
+            <div class="txn-icon">🛒</div>
+            <div class="txn-info"><div class="name">Swiggy Order</div><div class="date">Today, 1:42 PM</div></div>
+            <div class="txn-amount debit">−₹348</div>
+          </div>
+          <div class="txn-item">
+            <div class="txn-icon">👤</div>
+            <div class="txn-info"><div class="name">Priya Sharma</div><div class="date">Today, 10:15 AM</div></div>
+            <div class="txn-amount credit">+₹1,200</div>
+          </div>
+          <div class="txn-item">
+            <div class="txn-icon">⚡</div>
+            <div class="txn-info"><div class="name">MSEB Electric Bill</div><div class="date">Yesterday, 3:00 PM</div></div>
+            <div class="txn-amount debit">−₹840</div>
+          </div>
+          <div class="txn-item">
+            <div class="txn-icon">📱</div>
+            <div class="txn-info"><div class="name">Jio Recharge ₹299</div><div class="date">Jun 8, 11:00 AM</div></div>
+            <div class="txn-amount debit">−₹299</div>
+          </div>
+        </div>
+
+        <p class="section-title">Offers for You</p>
+        <div class="card" style="background:linear-gradient(135deg,rgba(95,37,159,.08),rgba(139,92,246,.08));border-color:rgba(95,37,159,.2)">
+          <div class="card-row">
+            <div>
+              <div style="font-weight:700;font-size:15px;margin-bottom:4px;">🎁 Earn ₹50 Cashback</div>
+              <div style="font-size:12px;color:var(--text-muted);">Pay any utility bill this week</div>
+            </div>
+            <button class="btn-primary" style="width:auto;padding:8px 18px;font-size:13px;" onclick="showToast('Offer activated!')">Grab</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAY PAGE -->
+      <div class="page" id="pagePay">
+        <div class="pay-header">
+          <h2>Pay &amp; Transfer</h2>
+          <p>Choose how you want to pay</p>
+        </div>
+
+        <div class="pay-methods">
+          <div class="pay-method-card" onclick="showToast('UPI Transfer ready')">
+            <div class="icon">🔗</div>
+            <div class="label">UPI Transfer</div>
+            <div class="desc">Send via UPI ID or number</div>
+          </div>
+          <div class="pay-method-card" onclick="showToast('QR Scanner opened')">
+            <div class="icon">📷</div>
+            <div class="label">Scan &amp; Pay</div>
+            <div class="desc">Scan any QR code</div>
+          </div>
+          <div class="pay-method-card" onclick="showToast('Bank transfer initiated')">
+            <div class="icon">🏦</div>
+            <div class="label">Bank Transfer</div>
+            <div class="desc">Via IFSC / account no.</div>
+          </div>
+          <div class="pay-method-card" onclick="showToast('Wallet top-up')">
+            <div class="icon">👛</div>
+            <div class="label">Wallet</div>
+            <div class="desc">Use PhonePe wallet</div>
+          </div>
+        </div>
+
+        <div class="recent-contacts">
+          <p class="section-title">Recent Contacts</p>
+          <div class="contacts-row">
+            <div class="contact-item" onclick="showToast('Paying Priya…')">
+              <div class="contact-avatar">P</div><span>Priya</span>
+            </div>
+            <div class="contact-item" onclick="showToast('Paying Arjun…')">
+              <div class="contact-avatar" style="background:linear-gradient(135deg,#0EA5E9,#38BDF8)">A</div><span>Arjun</span>
+            </div>
+            <div class="contact-item" onclick="showToast('Paying Sneha…')">
+              <div class="contact-avatar" style="background:linear-gradient(135deg,#EC4899,#F472B6)">S</div><span>Sneha</span>
+            </div>
+            <div class="contact-item" onclick="showToast('Paying Dev…')">
+              <div class="contact-avatar" style="background:linear-gradient(135deg,#10B981,#34D399)">D</div><span>Dev</span>
+            </div>
+            <div class="contact-item" onclick="showToast('Paying Meera…')">
+              <div class="contact-avatar" style="background:linear-gradient(135deg,#F59E0B,#FCD34D)">M</div><span>Meera</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="section-title">Enter Amount</p>
+        <div class="card">
+          <div class="form-group">
+            <label>UPI ID / Mobile</label>
+            <input type="text" placeholder="name@upi or 98765 43210" />
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>Amount (₹)</label>
+            <input type="number" placeholder="0.00" />
+          </div>
+          <button class="btn-primary" style="margin-top:18px" onclick="showToast('Payment initiated! ✅')">Pay Now →</button>
+        </div>
+      </div>
+
+      <!-- HISTORY PAGE -->
+      <div class="page" id="pageHistory">
+        <p class="section-title" style="margin-bottom:16px">Transaction History</p>
+
+        <div class="filter-row">
+          <div class="filter-chip active" onclick="setFilter(this)">All</div>
+          <div class="filter-chip" onclick="setFilter(this)">Sent</div>
+          <div class="filter-chip" onclick="setFilter(this)">Received</div>
+          <div class="filter-chip" onclick="setFilter(this)">Bills</div>
+          <div class="filter-chip" onclick="setFilter(this)">Recharges</div>
+        </div>
+
+        <div class="month-label">June 2026</div>
+        <div class="card">
+          <div class="txn-item"><div class="txn-icon">🛒</div><div class="txn-info"><div class="name">Swiggy Order</div><div class="date">11 Jun · UPI</div></div><div class="txn-amount debit">−₹348</div></div>
+          <div class="txn-item"><div class="txn-icon">👤</div><div class="txn-info"><div class="name">Priya Sharma</div><div class="date">11 Jun · UPI</div></div><div class="txn-amount credit">+₹1,200</div></div>
+          <div class="txn-item"><div class="txn-icon">⚡</div><div class="txn-info"><div class="name">MSEB Electric Bill</div><div class="date">10 Jun · Bill Pay</div></div><div class="txn-amount debit">−₹840</div></div>
+          <div class="txn-item"><div class="txn-icon">📱</div><div class="txn-info"><div class="name">Jio Recharge ₹299</div><div class="date">08 Jun · Recharge</div></div><div class="txn-amount debit">−₹299</div></div>
+          <div class="txn-item"><div class="txn-icon">🎬</div><div class="txn-info"><div class="name">Netflix Subscription</div><div class="date">05 Jun · Auto-debit</div></div><div class="txn-amount debit">−₹649</div></div>
+          <div class="txn-item"><div class="txn-icon">👤</div><div class="txn-info"><div class="name">Arjun Mehta</div><div class="date">03 Jun · UPI</div></div><div class="txn-amount credit">+₹500</div></div>
+        </div>
+
+        <div class="month-label">May 2026</div>
+        <div class="card">
+          <div class="txn-item"><div class="txn-icon">✈️</div><div class="txn-info"><div class="name">IndiGo Flight Ticket</div><div class="date">28 May · Booking</div></div><div class="txn-amount debit">−₹4,320</div></div>
+          <div class="txn-item"><div class="txn-icon">🏦</div><div class="txn-info"><div class="name">Salary Credit</div><div class="date">01 May · Bank</div></div><div class="txn-amount credit">+₹65,000</div></div>
+        </div>
+      </div>
+
+      <!-- EXPLORE PAGE -->
+      <div class="page" id="pageExplore">
+        <div class="explore-banner">
+          <h3>🚀 Grow Your Money</h3>
+          <p>Start SIP from ₹100 · Zero commission</p>
+        </div>
+
+        <p class="section-title">Financial Services</p>
+        <div class="explore-grid" style="margin-bottom:22px">
+          <div class="explore-card" onclick="showToast('Opening Mutual Funds…')">
+            <div class="ec-icon">📈</div>
+            <div class="ec-title">Mutual Funds <span class="badge-new">HOT</span></div>
+            <div class="ec-desc">Invest in top-rated funds with one tap</div>
+          </div>
+          <div class="explore-card" onclick="showToast('Opening Gold…')">
+            <div class="ec-icon">🥇</div>
+            <div class="ec-title">Digital Gold</div>
+            <div class="ec-desc">Buy 24K gold starting ₹1</div>
+          </div>
+          <div class="explore-card" onclick="showToast('Opening Insurance…')">
+            <div class="ec-icon">🛡️</div>
+            <div class="ec-title">Insurance</div>
+            <div class="ec-desc">Life, health &amp; motor plans</div>
+          </div>
+          <div class="explore-card" onclick="showToast('Opening Fixed Deposit…')">
+            <div class="ec-icon">🏦</div>
+            <div class="ec-title">Fixed Deposit</div>
+            <div class="ec-desc">Up to 8.5% p.a. interest</div>
+          </div>
+        </div>
+
+        <p class="section-title">Recharges &amp; Bills</p>
+        <div class="explore-grid" style="margin-bottom:22px">
+          <div class="explore-card" onclick="showToast('Opening Mobile Recharge…')">
+            <div class="ec-icon">📱</div>
+            <div class="ec-title">Mobile Recharge</div>
+            <div class="ec-desc">Jio, Airtel, BSNL &amp; more</div>
+          </div>
+          <div class="explore-card" onclick="showToast('Opening Electricity…')">
+            <div class="ec-icon">💡</div>
+            <div class="ec-title">Electricity</div>
+            <div class="ec-desc">All state discoms supported</div>
+          </div>
+          <div class="explore-card" onclick="showToast('DTH Recharge…')">
+            <div class="ec-icon">📺</div>
+            <div class="ec-title">DTH Recharge</div>
+            <div class="ec-desc">Tata Play, Dish, DEN</div>
+          </div>
+          <div class="explore-card" onclick="showToast('Fastag Recharge…')">
+            <div class="ec-icon">🚗</div>
+            <div class="ec-title">FASTag <span class="badge-new">NEW</span></div>
+            <div class="ec-desc">Recharge highway tag instantly</div>
+          </div>
+        </div>
+
+        <p class="section-title">Travel &amp; Shopping</p>
+        <div class="explore-grid">
+          <div class="explore-card" onclick="showToast('Opening Flights…')">
+            <div class="ec-icon">✈️</div>
+            <div class="ec-title">Flights</div>
+            <div class="ec-desc">Best fares, instant booking</div>
+          </div>
+          <div class="explore-card" onclick="showToast('Opening Trains…')">
+            <div class="ec-icon">🚂</div>
+            <div class="ec-title">Train Tickets</div>
+            <div class="ec-desc">IRCTC powered booking</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE PAGE -->
+      <div class="page" id="pageProfile">
+        <div class="profile-hero">
+          <div class="profile-avatar">R</div>
+          <h2>Rahul Kumar</h2>
+          <div class="upi-id">rahul.kumar@phonepe</div>
+          <div class="kycbadge">✓ KYC Verified</div>
+        </div>
+
+        <p class="section-title">Account</p>
+        <div class="settings-list" style="margin-bottom:20px">
+          <div class="settings-item" onclick="showToast('Opening Bank Accounts…')">
+            <div class="si-left">
+              <div class="si-icon">🏦</div>
+              <div><div class="si-label">Linked Bank Accounts</div><div class="si-sub">HDFC Bank ····4521</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="settings-item" onclick="showToast('Opening UPI settings…')">
+            <div class="si-left">
+              <div class="si-icon">🔗</div>
+              <div><div class="si-label">Manage UPI IDs</div><div class="si-sub">2 active UPI IDs</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="settings-item" onclick="showToast('Opening Wallet…')">
+            <div class="si-left">
+              <div class="si-icon">👛</div>
+              <div><div class="si-label">PhonePe Wallet</div><div class="si-sub">Balance: ₹12,480</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+        </div>
+
+        <p class="section-title">Preferences</p>
+        <div class="settings-list" style="margin-bottom:20px">
+          <div class="settings-item" onclick="toggleTheme(); showToast('Theme changed!')">
+            <div class="si-left">
+              <div class="si-icon">🎨</div>
+              <div><div class="si-label">Dark / Light Mode</div><div class="si-sub" id="themeLabel">Currently: Light mode</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="settings-item" onclick="showToast('Opening Notifications…')">
+            <div class="si-left">
+              <div class="si-icon">🔔</div>
+              <div><div class="si-label">Notifications</div><div class="si-sub">All alerts enabled</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="settings-item" onclick="showToast('Opening Language…')">
+            <div class="si-left">
+              <div class="si-icon">🌐</div>
+              <div><div class="si-label">Language</div><div class="si-sub">English</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+        </div>
+
+        <p class="section-title">Support</p>
+        <div class="settings-list" style="margin-bottom:20px">
+          <div class="settings-item" onclick="showToast('Opening Help Centre…')">
+            <div class="si-left">
+              <div class="si-icon">❓</div>
+              <div><div class="si-label">Help &amp; Support</div><div class="si-sub">FAQs &amp; live chat</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="settings-item" onclick="showToast('Opening About…')">
+            <div class="si-left">
+              <div class="si-icon">ℹ️</div>
+              <div><div class="si-label">About PhonePe</div><div class="si-sub">Version 24.06.1</div></div>
+            </div>
+            <div class="arrow">›</div>
+          </div>
+          <div class="settings-item danger" onclick="doLogout()">
+            <div class="si-left">
+              <div class="si-icon">🚪</div>
+              <div><div class="si-label">Log Out</div><div class="si-sub">Sign out of this device</div></div>
+            </div>
+            <div class="arrow" style="color:var(--danger)">›</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" id="nav-home" onclick="navigate('home')">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H5a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+        Home <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-pay" onclick="navigate('pay')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/><path d="M7 12h2m6 0h2"/></svg>
+        Pay <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-history" onclick="navigate('history')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+        History <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-explore" onclick="navigate('explore')">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Explore <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-profile" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        Profile <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div><!-- /mainApp -->
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+</div><!-- /app -->
+
+<script>
+  /* ── State ─────────────────────────────────────────── */
+  let currentTheme = 'light';
+  let currentPage  = 'home';
+
+  /* ── Login ─────────────────────────────────────────── */
+  function doLogin() {
+    const phone = document.getElementById('phoneInput').value.trim();
+    const pass  = document.getElementById('passInput').value.trim();
+    if (!phone) { showToastGlobal('Enter your mobile number'); return; }
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'flex';
+    showToast('Welcome back, Rahul! 🎉');
+  }
+
+  /* Allow Enter key on login inputs */
+  document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('phoneInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('passInput').focus(); });
+
+  /* ── Logout ────────────────────────────────────────── */
+  function doLogout() {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('phoneInput').value = '';
+    document.getElementById('passInput').value  = '';
+    navigate('home');
+    showToastGlobal('Logged out safely 👋');
+  }
+
+  /* ── Navigation ────────────────────────────────────── */
+  function navigate(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page' + cap(page)).classList.add('active');
+    document.getElementById('nav-' + page).classList.add('active');
+    currentPage = page;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* ── Theme ─────────────────────────────────────────── */
+  function toggleTheme() {
+    currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', currentTheme);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+    const lbl = document.getElementById('themeLabel');
+    if (lbl) lbl.textContent = 'Currently: ' + cap(currentTheme) + ' mode';
+  }
+
+  /* ── Filter Chips ──────────────────────────────────── */
+  function setFilter(el) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    showToast('Filtered: ' + el.textContent);
+  }
+
+  /* ── Toast ─────────────────────────────────────────── */
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+  function showToastGlobal(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+</script>
+</body>
+</html>
